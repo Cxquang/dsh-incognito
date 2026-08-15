@@ -2,7 +2,11 @@
 
 DeepSeek Harness 无痕会话（incognito）插件——随时开一个**独立的临时子 Agent**：不继承任何父会话上下文，工作目录隔离在专用临时目录，聊天内容只显示在浮窗里，**关闭窗口即焚毁**——主会话零记录、磁盘零痕迹。
 
-![无痕会话](https://raw.githubusercontent.com/HuiHuitie-zhu/dsh-incognito/main/docs/03-window-chat.png)
+![无痕会话](https://raw.githubusercontent.com/HuiHuitie-zhu/dsh-incognito/main/docs/window3.png)
+
+*入口按钮（输入框加号旁）：*
+
+![入口](https://raw.githubusercontent.com/HuiHuitie-zhu/dsh-incognito/main/docs/window1.png)
 
 ## 功能
 
