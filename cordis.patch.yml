@@ -1,0 +1,7 @@
+# dsh-incognito bundle patch
+#
+# Mount the plugin's host entry so the incognito RPC endpoints register.
+
+- insert:
+    - id: dsh-incognito
+      name: 'dsh-incognito'
