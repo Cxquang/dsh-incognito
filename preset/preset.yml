@@ -1,2 +1,0 @@
-name: fork
-description: 无痕会话（incognito）临时子 agent 预设——独立预设，不继承父会话；persona = DSH 预设提示词 + 无痕对话情况与环境说明；工具 = DSH 初始化全量工具集（shell/fs/jobs/skills/goals/delegation/ask-user/todo/web）；关闭即焚毁。
