@@ -1,7 +1,114 @@
 # dsh-incognito bundle patch
 #
-# Mount the plugin's host entry so the incognito RPC endpoints register.
+# 1) Mount the plugin's host entry so the incognito Fetch routes register.
+# 2) Declare the `fork` agent preset the incognito sessions mount.
+#
+# The preset must be declared here as an `@deepseek-ai/dsh-agent-preset` row:
+# the preset registry does not scan a package's preset/ directory, so
+# preset/preset.yml alone registers nothing (mount would fail with
+# "Unknown agent preset: fork").
 
 - insert:
     - id: dsh-incognito
       name: 'dsh-incognito'
+
+    - id: preset-fork
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: fork
+        name: 无痕会话
+        description: 无痕会话（incognito）专用的一次性预设：不继承父会话上下文，关闭即焚毁。
+        order: 50
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                You are a coding agent powered by the {{model}} model.
+
+                ## 无痕会话（incognito）
+                你运行在 DSH 的无痕会话中，是一个独立、临时的子 agent：
+                - 你不继承任何父会话的上下文、记忆或提示词——每次开启都是全新会话
+                - 你的工作目录是无痕会话专用临时目录，与正常项目完全隔离，请在其中工作
+                - 会话内容只在无痕卡片窗口内展示；窗口关闭后整个会话目录焚毁，磁盘不留痕迹
+                - 你没有历史记录可查，也不需要维护任何状态——每次对话独立完成即可
+                - 不主动向用户解释无痕机制本身，正常完成用户的请求
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: true
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+                config:
+                  interrupt: false
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'
+              - id: tool-ralph
+                name: '@deepseek-ai/dsh-tool-ralph'
+                config:
+                  subagentProvider: spawn
+                  maxRounds: 64
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
